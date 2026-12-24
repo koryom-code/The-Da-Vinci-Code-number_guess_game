@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>숫자 추리 보드게임 (태블릿용)</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  body { margin:0; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background:#f3f4f6; color:#111827; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 14px; }
+  h1 { font-size: 22px; margin: 6px 0 14px; }
+  h2 { font-size: 17px; margin: 14px 0 8px; }
+  .card { background:#fff; border:1px solid #d1d5db; border-radius:10px; padding:14px; margin-bottom:12px; }
+  label { display:block; font-size:14px; color:#374151; margin-bottom:6px; }
+  input[type=text], input[type=number] { font-size:22px; padding:10px 12px; border:1px solid #9ca3af; border-radius:8px; width:100%; }
+  .seg { display:flex; gap:8px; flex-wrap:wrap; }
+  .seg button { flex:1; min-width:60px; font-size:20px; padding:12px; border:1px solid #9ca3af; background:#fff; border-radius:8px; }
+  .seg button.on { background:#2563eb; color:#fff; border-color:#2563eb; }
+  .btn { font-size:17px; padding:12px 16px; border-radius:8px; border:1px solid #9ca3af; background:#fff; color:#111827; }
+  .btn.primary { background:#2563eb; color:#fff; border-color:#2563eb; }
+  .btn.danger { background:#fff; color:#b91c1c; border-color:#fca5a5; }
+  .btn.big { font-size:20px; padding:16px; width:100%; }
+  .btn:disabled { opacity:.45; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row > .btn { flex:1; min-width:120px; }
+  .check { display:flex; align-items:center; gap:8px; font-size:16px; }
+  .check input { width:22px; height:22px; }
+  .hint { font-size:13px; color:#6b7280; margin-top:6px; line-height:1.5; }
+
+  /* 헤더 */
+  .top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .meta { font-size:15px; color:#374151; }
+  .meta b { color:#111827; }
+  .timer { font-variant-numeric: tabular-nums; font-size:28px; font-weight:700; padding:6px 12px; border:1px solid #d1d5db; border-radius:8px; background:#fff; min-width:110px; text-align:center; }
+  .timer.warn { color:#b91c1c; border-color:#fca5a5; }
+  .timer.done { background:#b91c1c; color:#fff; }
+
+  /* 타일 */
+  .tiles { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; padding:10px 0; min-height:120px; }
+  .tile { position:relative; width:76px; height:108px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:700; border:3px solid transparent; user-select:none; }
+  .tile.B { background:#1f2937; color:#f9fafb; border-color:#111827; }
+  .tile.W { background:#fafafa; color:#111827; border-color:#9ca3af; }
+  .tile.rev { border-color:#dc2626; }
+  .tile.rev::after { content:"공개"; position:absolute; bottom:4px; left:0; right:0; text-align:center; font-size:12px; font-weight:600; color:#fff; background:#dc2626; margin:0 6px; border-radius:4px; }
+  .tile.new::before { content:"NEW"; position:absolute; top:4px; left:0; right:0; text-align:center; font-size:11px; font-weight:700; color:#fff; background:#2563eb; margin:0 10px; border-radius:4px; }
+  .tile .pos { position:absolute; top:-22px; left:0; right:0; text-align:center; font-size:13px; color:#6b7280; font-weight:500; }
+  .tile.blank { font-size:30px; color:transparent; }
+  .tile.W.blank.show-q { color:#d1d5db; }
+  .tile.B.blank.show-q { color:#4b5563; }
+  .jk { display:flex; gap:4px; justify-content:center; margin-top:4px; }
+  .jk button { font-size:14px; padding:4px 8px; border:1px solid #9ca3af; background:#fff; border-radius:6px; }
+  .tilebox { display:flex; flex-direction:column; align-items:center; padding-top:22px; }
+
+  /* 오버레이 */
+  .overlay { position:fixed; inset:0; background:#f3f4f6; z-index:50; display:flex; flex-direction:column; }
+  .overlay .area { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; }
+  .overlay .area.rot { transform: rotate(180deg); }
+  .overlay .bar { padding:12px; display:flex; gap:8px; background:#fff; border-top:1px solid #d1d5db; }
+  .overlay .bar .btn { flex:1; }
+  .overlay .tile { width:96px; height:136px; font-size:56px; }
+  .overlay .title { font-size:20px; margin-bottom:16px; color:#374151; }
+  .modal { position:fixed; inset:0; background:rgba(17,24,39,.5); z-index:60; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .modal .box { background:#fff; border-radius:12px; max-width:640px; width:100%; max-height:85vh; overflow:auto; padding:18px; }
+  .modal ol, .modal ul { padding-left:20px; line-height:1.7; font-size:15px; }
+  textarea { width:100%; min-height:64px; font-size:16px; padding:8px; border:1px solid #9ca3af; border-radius:8px; font-family:inherit; }
+  .memo-row { margin-bottom:10px; }
+  .memo-row label { font-weight:600; color:#111827; }
+  .banner { background:#fef2f2; border:1px solid #fca5a5; color:#991b1b; padding:12px; border-radius:8px; text-align:center; font-size:18px; font-weight:600; margin-bottom:12px; }
+  .out { background:#1f2937; color:#fff; padding:14px; border-radius:8px; text-align:center; font-size:20px; font-weight:700; margin-bottom:12px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 설정 화면 ===== -->
+  <div id="setup">
+    <h1>숫자 추리 보드게임</h1>
+    <div class="card">
+      <label>방 코드 (같은 모둠은 같은 코드를 입력)</label>
+      <input type="text" id="room" placeholder="예: A1" maxlength="8" autocapitalize="characters">
+      <div class="hint">모둠원 전원이 <b>같은 방 코드·같은 인원 수·같은 조커 설정</b>을 입력해야 타일이 겹치지 않음.</div>
+    </div>
+    <div class="card">
+      <label>모둠 인원</label>
+      <div class="seg" id="segP">
+        <button data-v="2">2명</button><button data-v="3" class="on">3명</button><button data-v="4">4명</button>
+      </div>
+      <label style="margin-top:12px">내 번호 (모둠 안에서 서로 다르게)</label>
+      <div class="seg" id="segM">
+        <button data-v="1" class="on">1번</button><button data-v="2">2번</button><button data-v="3">3번</button><button data-v="4" hidden>4번</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="check"><input type="checkbox" id="joker"><label for="joker" style="margin:0">조커 타일 포함 (난이도 ↑)</label></div>
+      <label style="margin-top:12px">활동 시간(분)</label>
+      <input type="number" id="mins" value="10" min="1" max="60">
+    </div>
+    <button class="btn primary big" id="startBtn">게임 시작</button>
+    <div style="height:8px"></div>
+    <button class="btn big" id="resumeBtn" hidden>이전 게임 이어하기</button>
+    <div style="height:8px"></div>
+    <button class="btn big" id="rulesBtn0">게임 방법 보기</button>
+  </div>
+
+  <!-- ===== 게임 화면 ===== -->
+  <div id="game" hidden>
+    <div class="card top">
+      <div class="meta">방 <b id="mRoom"></b> · <b id="mPlayers"></b>명 · 나는 <b id="mMe"></b>번</div>
+      <div class="row" style="gap:6px">
+        <div class="timer" id="timer">10:00</div>
+        <button class="btn" id="tStart">시작</button>
+        <button class="btn" id="tReset">리셋</button>
+      </div>
+    </div>
+
+    <div id="timeUp" class="banner" hidden>시간 종료! 활동을 마무리해 주세요.</div>
+    <div id="outMsg" class="out" hidden>모든 타일이 공개되었습니다. (탈락)</div>
+
+    <div class="card">
+      <h2 style="margin-top:0">내 타일 <span class="hint" style="display:inline">— 상대가 맞히면 타일을 눌러 공개</span></h2>
+      <div class="tiles" id="hand"></div>
+      <div class="row">
+        <button class="btn primary" id="drawBtn">타일 뽑기</button>
+        <button class="btn" id="showBtn">상대에게 보여주기</button>
+        <button class="btn" id="undoBtn">되돌리기</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">추리 메모</h2>
+      <div id="memos"></div>
+    </div>
+
+    <div class="row">
+      <button class="btn" id="rulesBtn">게임 방법</button>
+      <button class="btn danger" id="newBtn">새 게임(설정으로)</button>
+    </div>
+    <div class="hint" style="text-align:center; margin-top:10px">화면이 꺼지지 않도록 태블릿 화면 꺼짐 시간을 늘려 두면 좋음.</div>
+  </div>
+</div>
+
+<!-- 상대에게 보여주기 오버레이 -->
+<div id="showOv" class="overlay" hidden>
+  <div class="area" id="showArea">
+    <div class="title">상대에게 보이는 내 타일 (숫자 비공개)</div>
+    <div class="tiles" id="showTiles"></div>
+  </div>
+  <div class="bar">
+    <button class="btn" id="rotBtn">화면 뒤집기</button>
+    <button class="btn primary" id="closeShow">내 화면으로</button>
+  </div>
+</div>
+
+<!-- 규칙 모달 -->
+<div id="rulesOv" class="modal" hidden>
+  <div class="box">
+    <h2 style="margin-top:0">게임 방법 (숫자 추리 게임)</h2>
+    <ol>
+      <li>타일은 <b>검은색·흰색 각 0~11</b>(조커 선택). 시작 시 2~3명은 4장, 4명은 3장을 받음.</li>
+      <li>내 타일은 <b>작은 수가 왼쪽</b>으로 자동 정렬됨. 같은 숫자는 <b>검은색이 왼쪽</b>. 조커는 ◀ ▶로 원하는 위치에 둘 수 있음.</li>
+      <li>내 차례: 먼저 <b>타일 뽑기</b>를 한 뒤(남은 장수가 있으면), 상대 한 명의 타일 하나를 가리키며 <b>"그 타일은 검정 5!"</b>처럼 색과 숫자를 말함.</li>
+      <li>맞으면 상대는 그 타일을 눌러 <b>공개</b>함. 맞힌 사람은 계속 추리하거나 차례를 마칠 수 있음.</li>
+      <li>틀리면 내가 방금 뽑은 타일(NEW)을 공개해야 하고 차례가 넘어감. (뽑은 타일이 없으면 아무 타일이나 하나 공개)</li>
+      <li>자기 타일이 <b>모두 공개되면 탈락</b>. 마지막까지 비공개 타일이 남은 사람이 승리.</li>
+    </ol>
+    <h2>태블릿 사용법</h2>
+    <ul>
+      <li>태블릿을 <b>내 쪽으로 세워</b> 들고 숫자를 봄. 상대가 내 타일의 색과 순서를 봐야 할 때는 <b>상대에게 보여주기</b> 버튼을 누름(숫자는 가려짐).</li>
+      <li>책상 위에 눕혀 쓸 때는 <b>화면 뒤집기</b>로 상대 방향에 맞춤.</li>
+      <li>실수로 공개했다면 타일을 다시 누르거나 <b>되돌리기</b>를 사용.</li>
+      <li>새로 고침해도 게임이 유지됨(이어하기).</li>
+    </ul>
+    <button class="btn primary big" id="closeRules">닫기</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ---------- 결정적 난수 (같은 방 코드 → 같은 덱) ----------
+  function xmur3(str){ let h=1779033703^str.length; for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; } return function(){ h=Math.imul(h^(h>>>16),2246822507); h=Math.imul(h^(h>>>13),3266489909); return (h^=h>>>16)>>>0; }; }
+  function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  function buildDeck(joker){ const d=[]; for(const c of ['B','W']){ for(let n=0;n<=11;n++) d.push({c:c,n:n}); if(joker) d.push({c:c,n:'J'}); } return d; }
+  function shuffle(a,rng){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  const KEY='numguess_state_v1';
+  let S=null, tick=null, undo=[];
+  const $=id=>document.getElementById(id);
+
+  // ---------- 설정 화면 ----------
+  let players=3, me=1;
+  function segBind(id, cb){ $(id).addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; [...$(id).children].forEach(x=>x.classList.remove('on')); b.classList.add('on'); cb(+b.dataset.v); }); }
+  segBind('segP', v=>{ players=v; [...$('segM').children].forEach(b=>{ b.hidden = +b.dataset.v>v; }); if(me>v){ me=1; [...$('segM').children].forEach(b=>b.classList.toggle('on', +b.dataset.v===1)); } });
+  segBind('segM', v=>{ me=v; });
+
+  $('startBtn').onclick=()=>{
+    const room=$('room').value.trim().toUpperCase();
+    if(!room){ alert('방 코드를 입력하세요.'); $('room').focus(); return; }
+    const joker=$('joker').checked;
+    const mins=Math.max(1, Math.min(60, +$('mins').value||10));
+    newGame(room, players, me, joker, mins);
+  };
+  $('resumeBtn').onclick=()=>{ const s=load(); if(s){ S=s; undo=[]; enterGame(); } };
+  $('rulesBtn0').onclick=$('rulesBtn').onclick=()=>{ $('rulesOv').hidden=false; };
+  $('closeRules').onclick=()=>{ $('rulesOv').hidden=true; };
+
+  // ---------- 게임 생성 ----------
+  function newGame(room, P, M, joker, mins){
+    const seed=xmur3(room+'|'+P+'|'+(joker?'J':'N'))();
+    const deck=shuffle(buildDeck(joker), mulberry32(seed));
+    const h = P<=3 ? 4 : 3;
+    const rest = deck.length - P*h;
+    const per = Math.floor(rest/P);
+    const hand = deck.slice((M-1)*h, M*h).map((t,i)=>({c:t.c,n:t.n,id:'h'+i,rev:false,nw:false}));
+    const pile = deck.slice(P*h + (M-1)*per, P*h + M*per).map((t,i)=>({c:t.c,n:t.n,id:'p'+i,rev:false,nw:false}));
+    // 초기 정렬: 조커는 맨 오른쪽
+    const normal=hand.filter(t=>t.n!=='J').sort(cmp), jokers=hand.filter(t=>t.n==='J');
+    const memo={}; for(let p=1;p<=P;p++) if(p!==M) memo[p]='';
+    S={room:room, P:P, M:M, joker:joker, hand:normal.concat(jokers), pile:pile, memo:memo, total:mins*60, left:mins*60, running:false};
+    undo=[]; save(); enterGame();
+  }
+  function cmp(a,b){ if(a.n!==b.n) return a.n-b.n; return (a.c==='B'?0:1)-(b.c==='B'?0:1); }
+
+  function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+  function snap(){ undo.push(JSON.stringify({hand:S.hand,pile:S.pile})); if(undo.length>30) undo.shift(); }
+
+  function enterGame(){
+    $('setup').hidden=true; $('game').hidden=false;
+    $('mRoom').textContent=S.room; $('mPlayers').textContent=S.P; $('mMe').textContent=S.M;
+    renderMemos(); render(); renderTimer();
+    if(S.running) startTimer(true);
+  }
+
+  // ---------- 렌더 ----------
+  function tileEl(t, forShow){
+    const box=document.createElement('div'); box.className='tilebox';
+    const d=document.createElement('div');
+    d.className='tile '+t.c+(t.rev?' rev':'')+(t.nw?' new':'');
+    if(forShow && !t.rev){ d.classList.add('blank','show-q'); d.textContent='?'; }
+    else d.textContent=(t.n==='J'?'★':t.n);
+    box.appendChild(d);
+    return {box:box, tile:d};
+  }
+  function render(){
+    const h=$('hand'); h.innerHTML='';
+    S.hand.forEach((t,i)=>{
+      const o=tileEl(t,false);
+      const pos=document.createElement('div'); pos.className='pos'; pos.textContent=(i+1)+'번'; o.tile.appendChild(pos);
+      o.tile.onclick=()=>{
+        if(!t.rev){ if(confirm((i+1)+'번 타일('+(t.c==='B'?'검정':'흰색')+' '+(t.n==='J'?'조커':t.n)+')을 공개할까요?\n상대가 정확히 맞혔을 때만 공개합니다.')){ snap(); t.rev=true; clearNew(); save(); render(); } }
+        else { if(confirm('이 타일의 공개를 취소할까요?')){ snap(); t.rev=false; save(); render(); } }
+      };
+      if(t.n==='J'){
+        const jk=document.createElement('div'); jk.className='jk';
+        const l=document.createElement('button'); l.textContent='◀'; l.disabled=i===0;
+        const r=document.createElement('button'); r.textContent='▶'; r.disabled=i===S.hand.length-1;
+        l.onclick=()=>{ snap(); S.hand.splice(i-1,0,S.hand.splice(i,1)[0]); save(); render(); };
+        r.onclick=()=>{ snap(); S.hand.splice(i+1,0,S.hand.splice(i,1)[0]); save(); render(); };
+        jk.appendChild(l); jk.appendChild(r); o.box.appendChild(jk);
+      }
+      h.appendChild(o.box);
+    });
+    $('drawBtn').textContent='타일 뽑기 (남은 '+S.pile.length+'장)';
+    $('drawBtn').disabled=S.pile.length===0;
+    $('undoBtn').disabled=undo.length===0;
+    const out=S.hand.length>0 && S.hand.every(t=>t.rev);
+    $('outMsg').hidden=!out;
+  }
+  function clearNew(){ S.hand.forEach(t=>t.nw=false); }
+
+  $('drawBtn').onclick=()=>{
+    if(!S.pile.length) return;
+    snap(); clearNew();
+    const t=S.pile.shift(); t.nw=true;
+    if(t.n==='J'){ S.hand.push(t); }
+    else { let idx=S.hand.length; for(let i=0;i<S.hand.length;i++){ const x=S.hand[i]; if(x.n!=='J' && cmp(t,x)<0){ idx=i; break; } } S.hand.splice(idx,0,t); }
+    save(); render();
+  };
+  $('undoBtn').onclick=()=>{ const u=undo.pop(); if(!u) return; const o=JSON.parse(u); S.hand=o.hand; S.pile=o.pile; save(); render(); };
+  $('newBtn').onclick=()=>{ if(confirm('현재 게임을 끝내고 설정 화면으로 갈까요?')){ stopTimer(); localStorage.removeItem(KEY); S=null; $('game').hidden=true; $('setup').hidden=false; $('resumeBtn').hidden=true; } };
+
+  // ---------- 상대에게 보여주기 ----------
+  $('showBtn').onclick=()=>{
+    const st=$('showTiles'); st.innerHTML='';
+    S.hand.forEach(t=>{ st.appendChild(tileEl(t,true).box); });
+    $('showOv').hidden=false;
+  };
+  $('closeShow').onclick=()=>{ $('showOv').hidden=true; };
+  $('rotBtn').onclick=()=>{ $('showArea').classList.toggle('rot'); };
+
+  // ---------- 메모 ----------
+  function renderMemos(){
+    const m=$('memos'); m.innerHTML='';
+    Object.keys(S.memo).forEach(p=>{
+      const row=document.createElement('div'); row.className='memo-row';
+      const lb=document.createElement('label'); lb.textContent=p+'번 친구의 타일 추리';
+      const ta=document.createElement('textarea'); ta.placeholder='예) 1번: 검정 2 또는 3 / 3번: 흰 7 확정'; ta.value=S.memo[p];
+      ta.oninput=()=>{ S.memo[p]=ta.value; save(); };
+      row.appendChild(lb); row.appendChild(ta); m.appendChild(row);
+    });
+  }
+
+  // ---------- 타이머 ----------
+  function fmt(s){ const m=Math.floor(s/60), r=s%60; return (m<10?'0':'')+m+':'+(r<10?'0':'')+r; }
+  function renderTimer(){
+    const el=$('timer'); el.textContent=fmt(S.left);
+    el.classList.toggle('warn', S.left<=60 && S.left>0);
+    el.classList.toggle('done', S.left===0);
+    $('tStart').textContent=S.running?'일시정지':'시작';
+    $('timeUp').hidden=S.left!==0;
+  }
+  function startTimer(resume){
+    if(tick) clearInterval(tick);
+    S.running=true; if(!resume) save();
+    tick=setInterval(()=>{
+      if(S.left>0){ S.left--; save(); }
+      if(S.left===0){ stopTimer(); if(navigator.vibrate) navigator.vibrate([300,150,300]); }
+      renderTimer();
+    },1000);
+    renderTimer();
+  }
+  function stopTimer(){ if(tick) clearInterval(tick); tick=null; if(S){ S.running=false; save(); renderTimer(); } }
+  $('tStart').onclick=()=>{ if(S.running) stopTimer(); else if(S.left>0) startTimer(false); };
+  $('tReset').onclick=()=>{ stopTimer(); S.left=S.total; save(); renderTimer(); };
+
+  // ---------- 시작 시 이어하기 여부 ----------
+  const saved=load();
+  if(saved && saved.hand){ $('resumeBtn').hidden=false; }
+})();
+</script>
+</body>
+</html>
