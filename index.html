@@ -162,7 +162,7 @@ ul.plist li:nth-child(2){border-left-color:var(--mint2)}ul.plist li:nth-child(3)
     </div>
   </div>
 
-  <div class="foot"><span id="ver">v1.5</span><button class="btn sm" onclick="openModal('m-rules')">규칙 보기</button></div>
+  <div class="foot"><span id="ver">v1.6</span><button class="btn sm" onclick="openModal('m-rules')">규칙 보기</button></div>
 </section>
 
 <!-- ===== 대기실 ===== -->
@@ -185,7 +185,7 @@ ul.plist li:nth-child(2){border-left-color:var(--mint2)}ul.plist li:nth-child(3)
       <button class="btn" id="lobby-leave">나가기</button>
     </div>
   </div>
-  <div class="foot"><span>v1.5</span><button class="btn sm" onclick="openModal('m-rules')">규칙 보기</button></div>
+  <div class="foot"><span>v1.6</span><button class="btn sm" onclick="openModal('m-rules')">규칙 보기</button></div>
 </section>
 
 <!-- ===== 게임 화면 ===== -->
@@ -549,7 +549,7 @@ function renderCenter(){
     return;
   }
   if(!acting){
-    const map={setup:'타일 고르는 중',setupPlace:'타일 자리 정하는 중',draw:'타일 뽑는 중',place:'타일 자리 정하는 중',guess:'추측하는 중',again:'한 번 더 할지 정하는 중',selfReveal:'공개할 타일 고르는 중'};
+    const map={setup:'타일 고르는 중',setupPlace:'타일 고르는 중',draw:'타일 뽑는 중',place:'타일 뽑는 중',guess:'추측하는 중',again:'한 번 더 할지 정하는 중',selfReveal:'공개할 타일 고르는 중'}; /* 자리 정하는 단계는 조커 여부가 드러나므로 상대에게는 고르기/뽑기와 같은 문구로 표시 */
     pr.textContent=a.name+'의 차례 · '+(map[S.phase]||'');
     return;
   }
