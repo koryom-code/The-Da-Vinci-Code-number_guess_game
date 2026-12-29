@@ -119,7 +119,7 @@ ul.plist li{padding:10px 12px;border-bottom:1px solid var(--line)}
     <div class="form-row"><label>컴퓨터</label>
       <div class="seg c2" id="seg-level"><button data-v="easy" class="on">쉬움</button><button data-v="normal">보통</button></div></div>
     <div class="form-row"><label>시간</label>
-      <div class="seg c2" id="seg-sec"><button data-v="15">15초</button><button data-v="25" class="on">25초</button></div></div>
+      <div class="seg c3" id="seg-sec"><button data-v="0" class="on">제한 없음</button><button data-v="15">15초</button><button data-v="25">25초</button></div></div>
     <div class="center" style="margin-top:18px"><button class="btn gold" id="btn-solo" style="min-width:220px">시작</button></div>
   </div>
 
@@ -136,7 +136,7 @@ ul.plist li{padding:10px 12px;border-bottom:1px solid var(--line)}
     <div class="hint" id="fb-hint" style="font-size:13px"></div>
   </div>
 
-  <div class="foot"><span id="ver">v1.3</span><button class="btn sm" onclick="openModal('m-rules')">규칙 보기</button></div>
+  <div class="foot"><span id="ver">v1.4</span><button class="btn sm" onclick="openModal('m-rules')">규칙 보기</button></div>
 </section>
 
 <!-- ===== 대기실 ===== -->
@@ -281,7 +281,7 @@ function drawColor(st,c){ const i=st.deck.findIndex(t=>t.c===c); if(i<0) return 
 function makeState(o){
   const n=o.players.length, per = n===4?3:4;
   const players=o.players.map((p,i)=>({uid:p.uid||null, name:p.name, bot:!!p.bot, team:o.team?(i%2):i, hand:[], out:false}));
-  return { team:!!o.team, turnSec:+o.turnSec||25, botLevel:o.botLevel||'easy', per, players, deck:newDeck(),
+  return { team:!!o.team, turnSec:(String(o.turnSec)==='0')?0:(+o.turnSec||25), botLevel:o.botLevel||'easy', per, players, deck:newDeck(),
            phase:'setup', actor:0, setupLeft:per, pending:null, drawnId:null, lastGuess:null, winner:null, turnStart:Date.now(), round:0 };
 }
 function nextActor(st){ let i=st.actor; for(let k=0;k<st.players.length;k++){ i=(i+1)%st.players.length; if(!st.players[i].out) return i; } return st.actor; }
@@ -487,7 +487,7 @@ function render(){
   if(!S) return;
   if(S.turnStart!==ui.lastTurnStart){ ui.lastTurnStart=S.turnStart; ui.timedOut=false; ui.sel=null; closeNumpad(); }
   show('game');
-  $('#g-info').textContent=(ctx.mode==='online'?'방 '+ctx.room+' · ':'혼자 연습 · ')+(S.team?'팀전 2대2':'개인전')+' · '+S.players.length+'명'+(ctx.mode==='solo'?' · 컴퓨터 '+(S.botLevel==='normal'?'보통':'쉬움'):'');
+  $('#g-info').textContent=(ctx.mode==='online'?'방 '+ctx.room+' · ':'혼자 연습 · ')+(S.team?'팀전 2대2':'개인전')+' · '+S.players.length+'명'+(ctx.mode==='solo'?' · 컴퓨터 '+(S.botLevel==='normal'?'보통':'쉬움'):'')+' · '+(S.turnSec===0?'시간 제한 없음':S.turnSec+'초');
   const opp=$('#opps'); opp.innerHTML='';
   const n=S.players.length;
   for(let k=1;k<n;k++){ const i=(ctx.myIdx>=0? (ctx.myIdx+k)%n : k-1); if(i===ctx.myIdx) continue; opp.appendChild(panelEl(S.players[i],i)); }
@@ -536,11 +536,12 @@ function renderCenter(){
 function tick(){
   const el=$('#timer');
   if(!S||S.phase==='over'){ el.textContent='–'; el.classList.remove('warn'); return; }
+  if(S.turnSec===0){ el.textContent='∞'; el.classList.remove('warn'); return; }
   const lim=(S.phase==='setup'||S.phase==='setupPlace')?30:S.turnSec;
   const rem=lim-(Date.now()-S.turnStart)/1000;
   el.textContent=Math.max(0,Math.ceil(rem)); el.classList.toggle('warn', rem<=5);
   const a=S.players[S.actor];
-  if(ctx.mode==='solo'){ if(a.bot) return; if(rem<=0 && !ui.timedOut){ ui.timedOut=true; closeNumpad(); aTimeout(S); commit(); } }
+  if(ctx.mode==='solo'){ if(a.bot) return; if(rem<=0 && !ui.timedOut){ ui.timedOut=true; closeNumpad(); aTimeout(S); commit(); msg('시간 초과로 자동 진행됨. 천천히 하려면 시작 화면 「시간」에서 「제한 없음」을 선택할 것.'); } }
   else { const mine=a.uid===ctx.uid;
     if(mine && rem<=0 && !ui.timedOut){ ui.timedOut=true; closeNumpad(); aTimeout(S); commit(); }
     else if(!mine && ctx.isHost && rem<=-6 && !ui.timedOut){ ui.timedOut=true; aTimeout(S); commit(); } }
