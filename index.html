@@ -136,7 +136,7 @@ ul.plist li{padding:10px 12px;border-bottom:1px solid var(--line)}
     <div class="hint" id="fb-hint" style="font-size:13px"></div>
   </div>
 
-  <div class="foot"><span id="ver">v1.2</span><button class="btn sm" onclick="openModal('m-rules')">규칙 보기</button></div>
+  <div class="foot"><span id="ver">v1.3</span><button class="btn sm" onclick="openModal('m-rules')">규칙 보기</button></div>
 </section>
 
 <!-- ===== 대기실 ===== -->
@@ -236,7 +236,10 @@ const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDc8APestfJ0eQtr5ZK-4s-w5azl25QAX8",
   authDomain: "davinci-class.firebaseapp.com",
   databaseURL: "https://davinci-class-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "davinci-class"
+  projectId: "davinci-class",
+  storageBucket: "davinci-class.firebasestorage.app",
+  messagingSenderId: "139926347974",
+  appId: "1:139926347974:web:5c8c854dc1b3c072b377c7"
 };
 
 /* ---------------- 공통 유틸 ---------------- */
@@ -587,6 +590,16 @@ function leaveGame(){
   if(ctx.mode==='online') leaveRoom(); else { S=null; show('home'); }
 }
 $('#btn-leave').onclick=leaveGame;
+
+/* ---------------- 더미(검정/흰색) 버튼 — 타일 가져오기 ---------------- */
+function pickFromPile(c){
+  if(!isActing()) return;
+  if(!(S.phase==='setup'||S.phase==='draw')) return;
+  if(!aPick(S,c)){ msg((c==='B'?'검정':'흰색')+' 타일이 더미에 없음. 다른 색을 고를 것.'); return; }
+  commit();
+}
+$('#btnB').onclick=()=>pickFromPile('B');
+$('#btnW').onclick=()=>pickFromPile('W');
 
 /* ---------------- 온라인 (Firebase) ---------------- */
 function loadFirebase(){
