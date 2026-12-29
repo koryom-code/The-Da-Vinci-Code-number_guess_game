@@ -5,156 +5,187 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>다빈치 코드 · 숫자 추리 게임</title>
 <style>
-:root{--bg:#f4e9d2;--ink:#3a2512;--gold:#c8962b;--gold2:#e3b652;--card:#fffaf0;--brown:#4a2f16;--red:#b8321f;--green:#2f7d4a;--line:#b89b6a}
+:root{--bg:#fff7f1;--ink:#4b4257;--muted:#8a7f96;--card:#ffffff;
+--pink:#ffd6df;--pink2:#ff9fb6;--mint:#d2f0e6;--mint2:#7fcfb3;--lav:#e8e0ff;--lav2:#b9a7f3;--sky:#d8e9ff;--sky2:#8fbcf5;--butter:#fff1b8;--butter2:#f2c95c;
+--gold:#f2c95c;--gold2:#ffe79a;--brown:#7d6bb0;--red:#e8647b;--green:#5fbf93;--line:#ece3f3;--shadow:#e6d9ef}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:manipulation}
+body{background-image:radial-gradient(circle at 8% 12%,var(--pink) 0 90px,transparent 91px),radial-gradient(circle at 92% 18%,var(--mint) 0 70px,transparent 71px),radial-gradient(circle at 85% 88%,var(--lav) 0 110px,transparent 111px),radial-gradient(circle at 10% 85%,var(--butter) 0 80px,transparent 81px);background-attachment:fixed;min-height:100vh}
 button{font-family:inherit;cursor:pointer}
 .screen{display:none;max-width:980px;margin:0 auto;padding:14px}
 .screen.on{display:block}
-h1.logo{font-family:Georgia,"Times New Roman",serif;text-align:center;letter-spacing:.06em;font-size:clamp(34px,7vw,64px);margin:10px 0 2px;color:#2b1a0a}
-.sub{text-align:center;letter-spacing:.5em;font-size:18px;margin-bottom:18px}
-.form-row{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:12px;margin:10px 0}
-.form-row label{font-size:18px}
-input.txt{width:100%;font-size:20px;padding:12px 14px;border:2px solid var(--brown);border-radius:10px;background:var(--card);color:var(--ink)}
-.seg{display:grid;gap:10px}
+/* hero */
+.hero{text-align:center;padding:14px 0 6px}
+.deco{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+.deco span{width:36px;height:50px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;border:2px solid transparent;box-shadow:0 4px 0 var(--shadow)}
+.deco .b{background:#4b4257;color:#fff}.deco .w{background:#fff;color:#4b4257;border-color:#e3d8ee}
+.deco span:nth-child(odd){transform:rotate(-6deg)}.deco span:nth-child(even){transform:rotate(5deg) translateY(-4px)}
+h1.logo{text-align:center;letter-spacing:-.01em;font-size:clamp(34px,7vw,58px);margin:0;color:#6b5aa8;font-weight:900;text-shadow:3px 3px 0 var(--pink)}
+.sub{text-align:center;letter-spacing:.3em;font-size:13px;margin:6px 0 16px;color:var(--muted);font-weight:700}
+/* card container */
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px 18px 20px;box-shadow:0 8px 0 var(--shadow);max-width:560px;margin:0 auto}
+.form-row{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:12px;margin:12px 0}
+.form-row label{font-size:14px;font-weight:800;color:#6b5aa8;background:var(--lav);border-radius:999px;padding:7px 0;text-align:center}
+.form-row label.pk{background:var(--pink);color:#b04a64}.form-row label.mt{background:var(--mint);color:#2f8a67}.form-row label.sk{background:var(--sky);color:#3b6fb0}.form-row label.bt{background:var(--butter);color:#9a7417}
+input.txt{width:100%;font-size:20px;padding:13px 16px;border:2px solid var(--line);border-radius:16px;background:#fdfbff;color:var(--ink);outline:none}
+input.txt:focus{border-color:var(--lav2);background:#fff}
+input.txt::placeholder{color:#b9b0c6}
+.seg{display:grid;gap:8px}
 .seg.c2{grid-template-columns:1fr 1fr}.seg.c3{grid-template-columns:1fr 1fr 1fr}
-.seg button{font-size:18px;padding:13px 6px;border:2px solid var(--brown);border-radius:10px;background:var(--card);color:var(--ink)}
-.seg button.on{background:var(--brown);color:#fff}
+.seg button{font-size:17px;font-weight:700;padding:12px 6px;border:2px solid var(--line);border-radius:16px;background:#fdfbff;color:var(--muted)}
+.seg button.on{background:var(--lav);border-color:var(--lav2);color:#5a4a99}
 .seg button:disabled{opacity:.4;cursor:default}
-.btn{font-size:20px;padding:14px 18px;border-radius:12px;border:2px solid var(--brown);background:var(--card);color:var(--ink);font-weight:700}
-.btn.gold{background:linear-gradient(#e8c268,#c8962b);border-color:#8a6418;color:#2a1a08}
-.btn.dark{background:var(--brown);color:#fff}
-.btn.sm{font-size:15px;padding:8px 12px;border-radius:9px;font-weight:600}
-.btn:disabled{opacity:.4;cursor:default}
+/* mode tabs */
+.seg.tabs{background:#f3eef9;padding:5px;border-radius:999px;gap:4px}
+.seg.tabs button{border-radius:999px;border-color:transparent;background:transparent;padding:11px 6px}
+.seg.tabs button.on{background:#fff;color:#6b5aa8;box-shadow:0 2px 0 var(--shadow)}
+.btn{font-size:19px;padding:14px 20px;border-radius:18px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:800;box-shadow:0 4px 0 var(--shadow);transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
+.btn.gold{background:var(--pink2);border-color:#f58ca6;color:#fff;box-shadow:0 4px 0 #e27a94}
+.btn.gold:active{box-shadow:0 1px 0 #e27a94}
+.btn.dark{background:var(--brown);border-color:#6d5ca0;color:#fff;box-shadow:0 4px 0 #5f4f90}
+.btn.sm{font-size:14px;padding:8px 14px;border-radius:999px;font-weight:700;box-shadow:0 2px 0 var(--shadow)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
 .center{text-align:center}
-.foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;font-size:13px;opacity:.85}
-.hint{text-align:center;font-size:15px;margin-top:10px;opacity:.85}
+.foot{display:flex;justify-content:space-between;align-items:center;margin:18px auto 0;font-size:12px;color:var(--muted);max-width:560px}
+.hint{text-align:center;font-size:14px;margin-top:10px;color:var(--muted)}
 .hidden{display:none !important}
 /* lobby */
-.code-big{font-family:Georgia,serif;font-size:56px;letter-spacing:.3em;text-align:center;padding:10px;border:3px dashed var(--gold);border-radius:14px;background:var(--card);margin:10px 0}
-ul.plist{list-style:none;padding:0;margin:10px 0;font-size:19px}
-ul.plist li{padding:10px 12px;border-bottom:1px solid var(--line)}
+.code-big{font-size:54px;font-weight:900;letter-spacing:.3em;text-indent:.3em;text-align:center;padding:14px;border:3px dashed var(--lav2);border-radius:20px;background:var(--lav);color:#5a4a99;margin:10px 0}
+ul.plist{list-style:none;padding:0;margin:12px 0;font-size:18px;display:grid;gap:8px}
+ul.plist li{padding:12px 16px;border-radius:14px;background:#fdfbff;border:2px solid var(--line);font-weight:700;border-left:8px solid var(--pink2)}
+ul.plist li:nth-child(2){border-left-color:var(--mint2)}ul.plist li:nth-child(3){border-left-color:var(--sky2)}ul.plist li:nth-child(4){border-left-color:var(--butter2)}
 /* game */
 .gbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.gbar .info{flex:1;font-size:14px;opacity:.9}
-.timer{width:58px;height:58px;border-radius:50%;border:4px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;background:var(--card)}
+.gbar .info{flex:1;font-size:14px;color:var(--muted)}
+.timer{width:58px;height:58px;border-radius:50%;border:4px solid var(--lav2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;background:#fff;color:#5a4a99}
 .timer.warn{border-color:var(--red);color:var(--red)}
 .opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:8px}
-.panel{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px}
-.panel.turn{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,150,43,.35)}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px 10px}
+.panel.turn{border-color:var(--pink2);box-shadow:0 0 0 4px var(--pink)}
 .panel.out{opacity:.55}
 .panel.ally{border-style:dashed}
 .phead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:15px}
 .pname{font-weight:800;font-size:17px}
-.cnt{margin-left:auto;font-size:12px;opacity:.75}
-.badge{font-size:11px;padding:2px 7px;border-radius:6px;background:#ddd;color:#333}
-.badge.us{background:#dbe8ff;color:#1d3f8a}.badge.them{background:#ffe0d6;color:#8a2a1d}
-.badge.out{background:#333;color:#fff}.badge.turn{background:var(--gold);color:#2a1a08}
+.cnt{margin-left:auto;font-size:12px;color:var(--muted)}
+.badge{font-size:11px;padding:3px 8px;border-radius:999px;background:#eee;color:#555;font-weight:700}
+.badge.us{background:var(--sky);color:#3b6fb0}.badge.them{background:var(--pink);color:#b04a64}
+.badge.out{background:#4b4257;color:#fff}.badge.turn{background:var(--butter);color:#9a7417}
 .row{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;min-height:70px}
-.wedge{font-size:11px;color:var(--gold);font-weight:700;align-self:center;margin-right:2px;white-space:nowrap}
-.tile{width:44px;height:64px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;border:2px solid #222;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.25);user-select:none}
-.tile.b{background:#1f1f22;color:#fff;border-color:#000}
-.tile.w{background:#f8f4ea;color:#1f1f22;border-color:#8b7355}
+.wedge{font-size:11px;color:var(--lav2);font-weight:700;align-self:center;margin-right:2px;white-space:nowrap}
+.tile{width:44px;height:64px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;border:2px solid #222;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.18);user-select:none}
+.tile.b{background:#3a3347;color:#fff;border-color:#2a2435}
+.tile.w{background:#fff;color:#3a3347;border-color:#d9cfe6}
 .tile.hid{color:transparent}
-.tile.hid::before{content:"";position:absolute;inset:6px;border-radius:5px;border:1px dashed rgba(128,128,128,.45)}
-.tile.rev{outline:3px solid var(--gold);transform:translateY(5px)}
-.tile.rev::after{content:"공개";position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--gold);font-weight:700}
+.tile.hid::before{content:"";position:absolute;inset:6px;border-radius:7px;border:2px dashed rgba(150,140,170,.5)}
+.tile.rev{outline:3px solid var(--butter2);transform:translateY(5px)}
+.tile.rev::after{content:"공개";position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:#9a7417;font-weight:700}
 .tile.fresh::before{content:"NEW";position:absolute;top:-14px;left:0;right:0;text-align:center;font-size:10px;color:var(--red);font-weight:800;border:0;inset:auto 0 auto 0}
-.tile.click{cursor:pointer;box-shadow:0 0 0 3px rgba(184,50,31,.45),0 2px 0 rgba(0,0,0,.25)}
+.tile.click{cursor:pointer;box-shadow:0 0 0 3px var(--pink),0 3px 0 rgba(0,0,0,.18)}
 .tile.sel{outline:3px solid var(--red)}
 .panel.mine .tile{width:56px;height:82px;font-size:30px}
 .panel.mine .row{min-height:96px;padding-top:12px}
-.slot{width:26px;height:82px;border:2px dashed #aaa;border-radius:6px;background:transparent;color:#aaa;font-size:14px;padding:0}
-.slot.ok{border-color:var(--red);color:var(--red);background:rgba(184,50,31,.08)}
+.slot{width:26px;height:82px;border:2px dashed #cfc4dc;border-radius:8px;background:transparent;color:#b9b0c6;font-size:14px;padding:0}
+.slot.ok{border-color:var(--red);color:var(--red);background:var(--pink)}
 .pendwrap{display:flex;align-items:center;gap:10px;font-size:14px;margin:4px 0 8px}
 .pendwrap .tile{width:56px;height:82px;font-size:30px}
 .centerbox{display:grid;grid-template-columns:150px 1fr;gap:10px;margin:10px 0;align-items:stretch}
 @media (max-width:600px){.centerbox{grid-template-columns:1fr}}
-.pile{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
-.pile .t{font-size:12px;opacity:.8;margin-bottom:6px}
+.pile{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px;text-align:center}
+.pile .t{font-size:12px;color:var(--muted);margin-bottom:6px}
 .pilebtns{display:flex;gap:8px;justify-content:center}
-.pilebtn{width:60px;height:84px;border-radius:8px;border:2px solid #000;font-size:14px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.pilebtn.b{background:#1f1f22;color:#fff}.pilebtn.w{background:#f8f4ea;color:#1f1f22;border-color:#8b7355}
+.pilebtn{width:60px;height:84px;border-radius:12px;border:2px solid #2a2435;font-size:14px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.pilebtn.b{background:#3a3347;color:#fff}.pilebtn.w{background:#fff;color:#3a3347;border-color:#d9cfe6}
 .pilebtn:disabled{opacity:.35;cursor:default}
 .pilebtn b{font-size:22px}
 .mid{display:flex;flex-direction:column;gap:8px}
-.banner{border-radius:12px;padding:10px 14px;font-size:18px;border:2px solid var(--line);background:var(--card)}
-.banner.idle{opacity:.7}
-.banner.good{border-color:var(--green);background:#e9f5ec}
-.banner.bad{border-color:var(--red);background:#fbe9e5}
+.banner{border-radius:18px;padding:10px 14px;font-size:18px;border:2px solid var(--line);background:var(--card)}
+.banner.idle{color:var(--muted)}
+.banner.good{border-color:var(--green);background:#e6f6ee}
+.banner.bad{border-color:var(--red);background:#fdeaee}
 .banner .gnum{font-size:30px;font-weight:900;padding:0 8px}
-.prompt{font-size:19px;font-weight:700;min-height:28px}
+.prompt{font-size:19px;font-weight:800;min-height:28px}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 /* modal */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{position:fixed;inset:0;background:rgba(75,66,87,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal.on{display:flex}
-.mbox{background:var(--card);border:3px solid var(--gold);border-radius:16px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:18px}
-.mbox h2{margin:0 0 10px;font-size:22px}
+.mbox{background:var(--card);border:3px solid var(--lav2);border-radius:24px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 8px 0 var(--shadow)}
+.mbox h2{margin:0 0 10px;font-size:22px;color:#6b5aa8}
 .rules p{margin:8px 0;line-height:1.55;font-size:16px}
-.rules b{color:#2b1a0a}
+.rules b{color:#6b5aa8}
 .numpad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-.numpad button{font-size:24px;font-weight:800;padding:14px 0;border-radius:10px;border:2px solid var(--brown);background:var(--card);color:var(--ink)}
-.numpad button.j{grid-column:span 2;background:#eee}
+.numpad button{font-size:24px;font-weight:800;padding:14px 0;border-radius:14px;border:2px solid var(--line);background:#fdfbff;color:var(--ink);box-shadow:0 3px 0 var(--shadow)}
+.numpad button.j{grid-column:span 2;background:var(--butter)}
 .revlist li{margin:6px 0;font-size:16px}
-.chip{display:inline-flex;align-items:center;justify-content:center;width:30px;height:38px;border-radius:5px;font-weight:800;margin:0 2px;border:1px solid #333;font-size:16px}
-.chip.b{background:#1f1f22;color:#fff}.chip.w{background:#f8f4ea;color:#1f1f22;border-color:#8b7355}
+.chip{display:inline-flex;align-items:center;justify-content:center;width:30px;height:38px;border-radius:7px;font-weight:800;margin:0 2px;border:1px solid #333;font-size:16px}
+.chip.b{background:#3a3347;color:#fff}.chip.w{background:#fff;color:#3a3347;border-color:#d9cfe6}
 </style>
 </head>
 <body>
 
 <!-- ===== 시작 화면 ===== -->
 <section id="scr-home" class="screen on">
-  <h1 class="logo">DA VINCI CODE</h1>
-  <div class="sub">다빈치 코드</div>
-
-  <div class="form-row"><label>닉네임</label><input id="nick" class="txt" maxlength="8" placeholder="실명 말고 별명 (8자까지)"></div>
-  <div class="form-row"><label>모드</label>
-    <div class="seg c2" id="seg-mode"><button data-v="solo" class="on">혼자 연습</button><button data-v="online">온라인 대전</button></div></div>
-
-  <div id="solo-opts">
-    <div class="form-row"><label>방식</label>
-      <div class="seg c2" id="seg-team"><button data-v="0" class="on">개인전</button><button data-v="1">팀전 2대2</button></div></div>
-    <div class="form-row"><label>인원</label>
-      <div class="seg c3" id="seg-n"><button data-v="2">2명</button><button data-v="3">3명</button><button data-v="4" class="on">4명</button></div></div>
-    <div class="form-row"><label>컴퓨터</label>
-      <div class="seg c2" id="seg-level"><button data-v="easy" class="on">쉬움</button><button data-v="normal">보통</button></div></div>
-    <div class="form-row"><label>시간</label>
-      <div class="seg c3" id="seg-sec"><button data-v="0" class="on">제한 없음</button><button data-v="15">15초</button><button data-v="25">25초</button></div></div>
-    <div class="center" style="margin-top:18px"><button class="btn gold" id="btn-solo" style="min-width:220px">시작</button></div>
+  <div class="hero">
+    <div class="deco"><span class="b">3</span><span class="w">7</span><span class="b">–</span><span class="w">10</span><span class="b">0</span></div>
+    <h1 class="logo">다빈치 코드</h1>
+    <div class="sub">DA VINCI CODE · 숫자 추리 게임</div>
   </div>
 
-  <div id="online-opts" class="hidden">
-    <div class="seg c2" style="margin-top:16px">
-      <button class="btn gold" id="btn-create">방 만들기</button>
-      <button class="btn" id="btn-join-open">코드로 들어가기</button>
+  <div class="card">
+    <div class="form-row"><label class="pk">닉네임</label><input id="nick" class="txt" maxlength="8" placeholder="실명 말고 별명 (8자까지)"></div>
+    <div class="form-row"><label>모드</label>
+      <div class="seg c2 tabs" id="seg-mode"><button data-v="solo" class="on">혼자 연습</button><button data-v="online">온라인 대전</button></div></div>
+
+    <div id="solo-opts">
+      <div class="form-row"><label class="mt">방식</label>
+        <div class="seg c2" id="seg-team"><button data-v="0" class="on">개인전</button><button data-v="1">팀전 2대2</button></div></div>
+      <div class="form-row"><label class="sk">인원</label>
+        <div class="seg c3" id="seg-n"><button data-v="2">2명</button><button data-v="3">3명</button><button data-v="4" class="on">4명</button></div></div>
+      <div class="form-row"><label class="bt">컴퓨터</label>
+        <div class="seg c2" id="seg-level"><button data-v="easy" class="on">쉬움</button><button data-v="normal">보통</button></div></div>
+      <div class="form-row"><label>시간</label>
+        <div class="seg c3" id="seg-sec"><button data-v="0" class="on">제한 없음</button><button data-v="15">15초</button><button data-v="25">25초</button></div></div>
+      <div class="center" style="margin-top:20px"><button class="btn gold" id="btn-solo" style="min-width:240px">시작하기</button></div>
     </div>
-    <div id="join-box" class="hidden" style="margin-top:12px;display:flex;gap:8px">
-      <input id="join-code" class="txt" maxlength="4" placeholder="방 코드 4자리" style="text-transform:uppercase;letter-spacing:.3em;text-align:center">
-      <button class="btn dark" id="btn-join">입장</button>
+
+    <div id="online-opts" class="hidden">
+      <div class="seg c2" style="margin-top:16px">
+        <button class="btn gold" id="btn-create">방 만들기</button>
+        <button class="btn" id="btn-join-open">코드로 들어가기</button>
+      </div>
+      <div id="join-box" class="hidden" style="margin-top:12px;display:flex;gap:8px">
+        <input id="join-code" class="txt" maxlength="4" placeholder="방 코드 4자리" style="text-transform:uppercase;letter-spacing:.3em;text-align:center">
+        <button class="btn dark" id="btn-join">입장</button>
+      </div>
+      <div class="hint">친구들과 방 코드로 모여 실시간으로 겨뤄요 · 2~4명</div>
+      <div class="hint" id="fb-hint" style="font-size:13px"></div>
     </div>
-    <div class="hint">친구들과 방 코드로 모여 실시간으로 겨뤄요 · 2~4명</div>
-    <div class="hint" id="fb-hint" style="font-size:13px"></div>
   </div>
 
-  <div class="foot"><span id="ver">v1.4</span><button class="btn sm" onclick="openModal('m-rules')">규칙 보기</button></div>
+  <div class="foot"><span id="ver">v1.5</span><button class="btn sm" onclick="openModal('m-rules')">규칙 보기</button></div>
 </section>
 
 <!-- ===== 대기실 ===== -->
 <section id="scr-lobby" class="screen">
-  <h1 class="logo" style="font-size:34px">대기실</h1>
-  <div class="hint">친구들에게 이 코드를 알려 주세요</div>
-  <div class="code-big" id="lobby-code">----</div>
-  <ul class="plist" id="lobby-list"></ul>
-  <div class="form-row"><label>방식</label>
-    <div class="seg c2" id="lobby-team"><button data-v="0" class="on">개인전</button><button data-v="1">팀전 2대2</button></div></div>
-  <div class="form-row"><label>시간</label>
-    <div class="seg c2" id="lobby-sec"><button data-v="15">15초</button><button data-v="25" class="on">25초</button></div></div>
-  <div class="hint" id="lobby-hint"></div>
-  <div class="center" style="margin-top:14px;display:flex;gap:10px;justify-content:center">
-    <button class="btn gold" id="lobby-start" style="min-width:180px">시작</button>
-    <button class="btn" id="lobby-leave">나가기</button>
+  <div class="hero">
+    <div class="deco"><span class="w">?</span><span class="b">?</span><span class="w">?</span></div>
+    <h1 class="logo" style="font-size:34px">대기실</h1>
+    <div class="sub">친구들에게 이 코드를 알려 주세요</div>
   </div>
-  <div class="foot"><span>v1.2</span><button class="btn sm" onclick="openModal('m-rules')">규칙 보기</button></div>
+  <div class="card">
+    <div class="code-big" id="lobby-code">----</div>
+    <ul class="plist" id="lobby-list"></ul>
+    <div class="form-row"><label class="mt">방식</label>
+      <div class="seg c2" id="lobby-team"><button data-v="0" class="on">개인전</button><button data-v="1">팀전 2대2</button></div></div>
+    <div class="form-row"><label>시간</label>
+      <div class="seg c2" id="lobby-sec"><button data-v="15">15초</button><button data-v="25" class="on">25초</button></div></div>
+    <div class="hint" id="lobby-hint"></div>
+    <div class="center" style="margin-top:16px;display:flex;gap:10px;justify-content:center">
+      <button class="btn gold" id="lobby-start" style="min-width:180px">시작하기</button>
+      <button class="btn" id="lobby-leave">나가기</button>
+    </div>
+  </div>
+  <div class="foot"><span>v1.5</span><button class="btn sm" onclick="openModal('m-rules')">규칙 보기</button></div>
 </section>
 
 <!-- ===== 게임 화면 ===== -->
